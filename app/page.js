@@ -53,7 +53,7 @@ export default function Home() {
 
   return (
     <main className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">🎁 Lista de deseos familiar</h1>
+      <h1 className="text-3xl font-bold mb-6"> Lista de deseos pololitos</h1>
 
       <form onSubmit={agregar} className="flex flex-col gap-2 mb-8">
         <input className="border rounded p-2" placeholder="¿Quién eres?"
