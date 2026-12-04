@@ -3,18 +3,26 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const colores = [
-  "bg-rose-500",
-  "bg-amber-500",
-  "bg-emerald-500",
-  "bg-sky-500",
-  "bg-violet-500",
-  "bg-pink-500",
+  "bg-red-700",
+  "bg-emerald-700",
+  "bg-amber-600",
+  "bg-sky-700",
+  "bg-rose-600",
+  "bg-teal-700",
 ];
 
 function colorDe(nombre) {
   let h = 0;
   for (const c of nombre) h = (h * 31 + c.charCodeAt(0)) % colores.length;
   return colores[h];
+}
+
+function sitioDe(url) {
+  try {
+    return new URL(url).hostname.replace("www.", "");
+  } catch {
+    return "";
+  }
 }
 
 export default function Home() {
@@ -24,6 +32,7 @@ export default function Home() {
   const [enlace, setEnlace] = useState("");
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(true);
+  const [enviando, setEnviando] = useState(false);
 
   async function cargar() {
     const { data, error } = await supabase
@@ -41,12 +50,29 @@ export default function Home() {
 
   async function agregar(e) {
     e.preventDefault();
-    if (!persona.trim() || !titulo.trim()) return;
+    if (!persona.trim() || !titulo.trim() || enviando) return;
+    setEnviando(true);
+    setError("");
+
+    let link = enlace.trim();
+    if (link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+
+    let imagen = null;
+    if (link) {
+      try {
+        const r = await fetch(`/api/preview?url=${encodeURIComponent(link)}`);
+        const p = await r.json();
+        imagen = p.imagen || null;
+      } catch {}
+    }
+
     const { error } = await supabase.from("deseos").insert({
       persona: persona.trim(),
       titulo: titulo.trim(),
-      enlace: enlace.trim() || null,
+      enlace: link || null,
+      imagen,
     });
+    setEnviando(false);
     if (error) return setError(error.message);
     setTitulo("");
     setEnlace("");
@@ -71,119 +97,168 @@ export default function Home() {
   const comprados = deseos.filter((d) => d.comprado).length;
 
   const inputClase =
-    "w-full rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-rose-300";
+    "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300/50 focus:outline-none focus:ring-2 focus:ring-amber-300/20";
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-10">
-      <header className="mb-8 text-center">
-        <div className="text-5xl mb-2">🎁</div>
-        <h1 className="text-3xl font-bold tracking-tight">Lista de deseos familiar</h1>
-        <p className="mt-1 text-stone-500">
+    <main className="mx-auto max-w-4xl px-5 pb-20 pt-14">
+      {/* Cabecera */}
+      <header className="mb-12 text-center">
+        <p className="text-xs uppercase tracking-[0.4em] text-amber-300/80">
+          Navidad 2026
+        </p>
+        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-tight sm:text-6xl">
+          Lista de deseos
+        </h1>
+        <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
+        <p className="mt-5 text-white/60">
           {deseos.length === 0
-            ? "Agrega el primer deseo"
+            ? "Agrega el primer deseo de la familia"
             : `${comprados} de ${deseos.length} deseos cumplidos`}
         </p>
       </header>
 
+      {/* Formulario */}
       <form
         onSubmit={agregar}
-        className="mb-10 flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200"
+        className="mb-14 rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur sm:p-6"
       >
-        <input
-          className={inputClase}
-          placeholder="¿Quién eres?"
-          value={persona}
-          onChange={(e) => setPersona(e.target.value)}
-        />
-        <input
-          className={inputClase}
-          placeholder="¿Qué deseas?"
-          value={titulo}
-          onChange={(e) => setTitulo(e.target.value)}
-        />
-        <input
-          className={inputClase}
-          placeholder="Enlace (opcional)"
-          value={enlace}
-          onChange={(e) => setEnlace(e.target.value)}
-        />
-        <button className="rounded-xl bg-rose-500 px-4 py-2.5 font-semibold text-white transition hover:bg-rose-600 active:scale-[0.99]">
-          Agregar deseo
-        </button>
+        <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+          <input
+            className={inputClase}
+            placeholder="¿Quién eres?"
+            value={persona}
+            onChange={(e) => setPersona(e.target.value)}
+          />
+          <input
+            className={inputClase}
+            placeholder="¿Qué deseas?"
+            value={titulo}
+            onChange={(e) => setTitulo(e.target.value)}
+          />
+        </div>
+        <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+          <input
+            className={inputClase}
+            placeholder="Enlace del producto (opcional)"
+            value={enlace}
+            onChange={(e) => setEnlace(e.target.value)}
+          />
+          <button
+            disabled={enviando}
+            className="shrink-0 rounded-xl bg-amber-300 px-6 py-3 font-semibold text-emerald-950 transition hover:bg-amber-200 active:scale-[0.98] disabled:opacity-60"
+          >
+            {enviando ? "Agregando…" : "Agregar"}
+          </button>
+        </div>
       </form>
 
       {error && (
-        <p className="mb-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">
+        <p className="mb-8 rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           Error: {error}
         </p>
       )}
 
-      {cargando && <p className="text-center text-stone-400">Cargando…</p>}
+      {cargando && <p className="text-center text-white/40">Cargando…</p>}
 
       {!cargando && deseos.length === 0 && !error && (
-        <p className="text-center text-stone-400">
+        <p className="text-center text-white/40">
           Todavía no hay deseos. ¡Anímate a agregar el primero!
         </p>
       )}
 
-      <div className="flex flex-col gap-6">
+      {/* Listas por persona */}
+      <div className="flex flex-col gap-14">
         {Object.entries(porPersona).map(([nombre, lista]) => (
-          <section
-            key={nombre}
-            className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200"
-          >
-            <div className="mb-4 flex items-center gap-3">
+          <section key={nombre}>
+            <div className="mb-5 flex items-center gap-3">
               <div
-                className={`flex h-10 w-10 items-center justify-center rounded-full text-lg font-bold text-white ${colorDe(nombre)}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-full font-serif text-xl font-semibold text-white ring-2 ring-amber-300/40 ${colorDe(nombre)}`}
               >
                 {nombre.charAt(0).toUpperCase()}
               </div>
-              <h2 className="text-xl font-semibold">{nombre}</h2>
-              <span className="ml-auto text-sm text-stone-400">
+              <h2 className="font-serif text-2xl">{nombre}</h2>
+              <span className="ml-auto text-sm text-amber-300/80">
                 {lista.filter((d) => d.comprado).length}/{lista.length}
               </span>
             </div>
 
-            <ul className="flex flex-col gap-2">
+            <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {lista.map((d) => (
                 <li
                   key={d.id}
-                  className="flex items-center gap-3 rounded-xl bg-stone-50 px-3 py-2.5"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-amber-300/40"
                 >
-                  <input
-                    type="checkbox"
-                    checked={d.comprado}
-                    onChange={() => alternarComprado(d)}
-                    className="h-5 w-5 cursor-pointer accent-emerald-500"
-                  />
-                  <span
-                    className={`flex-1 ${d.comprado ? "text-stone-400 line-through" : ""}`}
-                  >
-                    {d.titulo}
-                  </span>
-                  {d.enlace && (
-                    <a
-                      href={d.enlace}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-lg bg-sky-100 px-2.5 py-1 text-sm font-medium text-sky-700 hover:bg-sky-200"
+                  {/* Imagen */}
+                  <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-emerald-900 to-emerald-950">
+                    {d.imagen ? (
+                      <img
+                        src={d.imagen}
+                        alt={d.titulo}
+                        referrerPolicy="no-referrer"
+                        onError={(e) => (e.currentTarget.style.display = "none")}
+                        className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${d.comprado ? "grayscale opacity-50" : ""}`}
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center text-4xl opacity-60">
+                        🎁
+                      </div>
+                    )}
+                    {d.comprado && (
+                      <span className="absolute left-3 top-3 rounded-full bg-emerald-400 px-3 py-1 text-xs font-semibold text-emerald-950">
+                        ✓ Comprado
+                      </span>
+                    )}
+                    <button
+                      onClick={() => eliminar(d.id)}
+                      className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white/70 backdrop-blur transition hover:bg-red-600 hover:text-white"
+                      aria-label="Eliminar"
                     >
-                      Ver
-                    </a>
-                  )}
-                  <button
-                    onClick={() => eliminar(d.id)}
-                    className="rounded-lg px-2 py-1 text-stone-400 hover:bg-red-50 hover:text-red-500"
-                    aria-label="Eliminar"
-                  >
-                    ✕
-                  </button>
+                      ✕
+                    </button>
+                  </div>
+
+                  {/* Contenido */}
+                  <div className="flex flex-1 flex-col gap-3 p-4">
+                    <p
+                      className={`font-medium leading-snug ${d.comprado ? "text-white/40 line-through" : ""}`}
+                    >
+                      {d.titulo}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between gap-2">
+                      {d.enlace ? (
+                        <a
+                          href={d.enlace}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="truncate text-sm text-amber-300 hover:underline"
+                        >
+                          {sitioDe(d.enlace)} ↗
+                        </a>
+                      ) : (
+                        <span />
+                      )}
+                      <button
+                        onClick={() => alternarComprado(d)}
+                        className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                          d.comprado
+                            ? "bg-white/10 text-white/70 hover:bg-white/20"
+                            : "bg-amber-300/15 text-amber-200 hover:bg-amber-300/25"
+                        }`}
+                      >
+                        {d.comprado ? "Deshacer" : "Marcar comprado"}
+                      </button>
+                    </div>
+                  </div>
                 </li>
               ))}
             </ul>
           </section>
         ))}
       </div>
+
+      <p className="mt-20 text-center text-sm text-white/30">
+        ✦ Felices fiestas ✦
+      </p>
     </main>
   );
 }
