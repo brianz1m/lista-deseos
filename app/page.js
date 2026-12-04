@@ -103,11 +103,11 @@ export default function Home() {
     <main className="mx-auto max-w-4xl px-5 pb-20 pt-14">
       {/* Cabecera */}
       <header className="mb-12 text-center">
-        <p className="text-xs uppercase tracking-[0.4em] text-amber-300/80">
-          Navidad 2026
+        <p className="text-xs uppercase tracking-[0.4em] text-amber-300/100">
+          🐵🐵
         </p>
         <h1 className="mt-4 font-serif text-5xl font-semibold tracking-tight sm:text-6xl">
-          Lista de deseos
+          Lista de deseos de pololitos
         </h1>
         <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
         <p className="mt-5 text-white/60">
@@ -125,13 +125,13 @@ export default function Home() {
         <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
           <input
             className={inputClase}
-            placeholder="¿Quién eres?"
+            placeholder="¿Nombre?"
             value={persona}
             onChange={(e) => setPersona(e.target.value)}
           />
           <input
             className={inputClase}
-            placeholder="¿Qué deseas?"
+            placeholder="¿Qué vas a pedir?"
             value={titulo}
             onChange={(e) => setTitulo(e.target.value)}
           />
@@ -139,7 +139,7 @@ export default function Home() {
         <div className="mt-3 flex flex-col gap-3 sm:flex-row">
           <input
             className={inputClase}
-            placeholder="Enlace del producto (opcional)"
+            placeholder="Link"
             value={enlace}
             onChange={(e) => setEnlace(e.target.value)}
           />
