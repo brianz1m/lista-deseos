@@ -33,6 +33,9 @@ export default function Home() {
   const [error, setError] = useState("");
   const [cargando, setCargando] = useState(true);
   const [enviando, setEnviando] = useState(false);
+  const [comentarios, setComentarios] = useState([]);
+  const [abierto, setAbierto] = useState(null);
+  const [textoCom, setTextoCom] = useState("");
 
   async function cargar() {
     const { data, error } = await supabase
@@ -41,10 +44,18 @@ export default function Home() {
       .order("created_at", { ascending: false });
     if (error) setError(error.message);
     else setDeseos(data);
+
+    const { data: com } = await supabase
+      .from("comentarios")
+      .select("*")
+      .order("created_at", { ascending: true });
+    if (com) setComentarios(com);
+
     setCargando(false);
   }
 
   useEffect(() => {
+    setPersona(localStorage.getItem("persona") || "");
     cargar();
   }, []);
 
@@ -84,10 +95,21 @@ export default function Home() {
     cargar();
   }
 
-  async function eliminar(id) {
-    await supabase.from("deseos").delete().eq("id", id);
+  async function comentar(deseoId) {
+    if (!persona.trim()) return setError("Escribe tu nombre arriba para poder comentar");
+    if (!textoCom.trim()) return;
+    setError("");
+    const { error } = await supabase.from("comentarios").insert({
+      deseo_id: deseoId,
+      autor: persona.trim(),
+      texto: textoCom.trim(),
+    });
+    if (error) return setError(error.message);
+    setTextoCom("");
     cargar();
   }
+
+  const comsDe = (id) => comentarios.filter((c) => c.deseo_id === id);
 
   const porPersona = deseos.reduce((acc, d) => {
     (acc[d.persona] ||= []).push(d);
@@ -126,9 +148,18 @@ export default function Home() {
           <input
             className={inputClase}
             placeholder="¿Nombre?"
+            list="nombres"
             value={persona}
-            onChange={(e) => setPersona(e.target.value)}
+            onChange={(e) => {
+              setPersona(e.target.value);
+              localStorage.setItem("persona", e.target.value);
+            }}
           />
+          <datalist id="nombres">
+            {Object.keys(porPersona).map((n) => (
+              <option key={n} value={n} />
+            ))}
+          </datalist>
           <input
             className={inputClase}
             placeholder="¿Qué vas a pedir?"
@@ -208,13 +239,6 @@ export default function Home() {
                         ✓ Comprado
                       </span>
                     )}
-                    <button
-                      onClick={() => eliminar(d.id)}
-                      className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/50 text-white/70 backdrop-blur transition hover:bg-red-600 hover:text-white"
-                      aria-label="Eliminar"
-                    >
-                      ✕
-                    </button>
                   </div>
 
                   {/* Contenido */}
@@ -248,6 +272,52 @@ export default function Home() {
                         {d.comprado ? "Deshacer" : "Marcar comprado"}
                       </button>
                     </div>
+
+                    {/* Comentarios */}
+                    <div className="border-t border-white/10 pt-3">
+                      <button
+                        onClick={() => {
+                          setAbierto(abierto === d.id ? null : d.id);
+                          setTextoCom("");
+                        }}
+                        className="text-xs text-white/50 hover:text-white/80"
+                      >
+                        💬 {comsDe(d.id).length} comentario(s)
+                      </button>
+
+                      {abierto === d.id && (
+                        <div className="mt-3 flex flex-col gap-2">
+                          {comsDe(d.id).map((c) => (
+                            <p
+                              key={c.id}
+                              className="rounded-lg bg-white/5 px-3 py-2 text-sm"
+                            >
+                              <span className="font-semibold text-amber-300">
+                                {c.autor}:{" "}
+                              </span>
+                              {c.texto}
+                            </p>
+                          ))}
+                          <div className="flex gap-2">
+                            <input
+                              className="min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none"
+                              placeholder="Ej: ya lo compré / mejor otro color"
+                              value={textoCom}
+                              onChange={(e) => setTextoCom(e.target.value)}
+                              onKeyDown={(e) =>
+                                e.key === "Enter" && comentar(d.id)
+                              }
+                            />
+                            <button
+                              onClick={() => comentar(d.id)}
+                              className="rounded-lg bg-amber-300 px-3 text-sm font-semibold text-emerald-950"
+                            >
+                              Enviar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </li>
               ))}
@@ -257,7 +327,7 @@ export default function Home() {
       </div>
 
       <p className="mt-20 text-center text-sm text-white/30">
-        ✦ Felices fiestas ✦
+        ✦ Te amo pololaaaaaa ✦
       </p>
     </main>
   );
