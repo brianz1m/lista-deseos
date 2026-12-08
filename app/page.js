@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 
 const colores = [
-  "bg-red-700",
+  "bg-amber-700",
   "bg-emerald-700",
-  "bg-amber-600",
-  "bg-sky-700",
-  "bg-rose-600",
+  "bg-orange-700",
+  "bg-lime-700",
+  "bg-rose-700",
   "bg-teal-700",
 ];
 
@@ -119,23 +119,25 @@ export default function Home() {
   const comprados = deseos.filter((d) => d.comprado).length;
 
   const inputClase =
-    "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 focus:border-amber-300/50 focus:outline-none focus:ring-2 focus:ring-amber-300/20";
+    "w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-white placeholder:text-white/40 focus:border-yellow-300/60 focus:outline-none focus:ring-2 focus:ring-yellow-300/20";
 
   return (
     <main className="mx-auto max-w-4xl px-5 pb-20 pt-14">
       {/* Cabecera */}
       <header className="mb-12 text-center">
-        <p className="text-xs uppercase tracking-[0.4em] text-amber-300/100">
-          🐵🐵
-        </p>
-        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-tight sm:text-6xl">
+        <img
+          src="/monitos.png"
+          alt="Dos monitos abrazados"
+          className="mx-auto h-32 w-32 rounded-full object-cover ring-4 ring-yellow-300/60 shadow-lg shadow-yellow-300/10"
+        />
+        <h1 className="mt-6 font-serif text-5xl font-semibold tracking-tight sm:text-6xl">
           Lista de deseos de pololitos
         </h1>
-        <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-amber-300/70 to-transparent" />
+        <div className="mx-auto mt-5 h-px w-24 bg-gradient-to-r from-transparent via-yellow-300/70 to-transparent" />
         <p className="mt-5 text-white/60">
           {deseos.length === 0
-            ? "Agrega el primer deseo de la familia"
-            : `${comprados} de ${deseos.length} deseos cumplidos`}
+            ? "Agrega el primer deseo 🍌"
+            : `🍌 ${comprados} de ${deseos.length} deseos cumplidos`}
         </p>
       </header>
 
@@ -176,9 +178,9 @@ export default function Home() {
           />
           <button
             disabled={enviando}
-            className="shrink-0 rounded-xl bg-amber-300 px-6 py-3 font-semibold text-emerald-950 transition hover:bg-amber-200 active:scale-[0.98] disabled:opacity-60"
+            className="shrink-0 rounded-xl bg-yellow-300 px-6 py-3 font-semibold text-stone-900 transition hover:bg-yellow-200 active:scale-[0.98] disabled:opacity-60"
           >
-            {enviando ? "Agregando…" : "Agregar"}
+            {enviando ? "Agregando…" : "Agregar 🍌"}
           </button>
         </div>
       </form>
@@ -203,13 +205,13 @@ export default function Home() {
           <section key={nombre}>
             <div className="mb-5 flex items-center gap-3">
               <div
-                className={`flex h-11 w-11 items-center justify-center rounded-full font-serif text-xl font-semibold text-white ring-2 ring-amber-300/40 ${colorDe(nombre)}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-full font-serif text-xl font-semibold text-white ring-2 ring-yellow-300/50 ${colorDe(nombre)}`}
               >
                 {nombre.charAt(0).toUpperCase()}
               </div>
               <h2 className="font-serif text-2xl">{nombre}</h2>
-              <span className="ml-auto text-sm text-amber-300/80">
-                {lista.filter((d) => d.comprado).length}/{lista.length}
+              <span className="ml-auto text-sm text-yellow-300/80">
+                🍌 {lista.filter((d) => d.comprado).length}/{lista.length}
               </span>
             </div>
 
@@ -217,10 +219,10 @@ export default function Home() {
               {lista.map((d) => (
                 <li
                   key={d.id}
-                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-amber-300/40"
+                  className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:border-yellow-300/40"
                 >
                   {/* Imagen */}
-                  <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-emerald-900 to-emerald-950">
+                  <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-amber-900/60 to-emerald-950">
                     {d.imagen ? (
                       <img
                         src={d.imagen}
@@ -230,12 +232,12 @@ export default function Home() {
                         className={`h-full w-full object-cover transition duration-500 group-hover:scale-105 ${d.comprado ? "grayscale opacity-50" : ""}`}
                       />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-4xl opacity-60">
-                        🎁
+                      <div className="flex h-full items-center justify-center text-5xl opacity-70">
+                        🍌
                       </div>
                     )}
                     {d.comprado && (
-                      <span className="absolute left-3 top-3 rounded-full bg-emerald-400 px-3 py-1 text-xs font-semibold text-emerald-950">
+                      <span className="absolute left-3 top-3 rounded-full bg-yellow-300 px-3 py-1 text-xs font-semibold text-stone-900">
                         ✓ Comprado
                       </span>
                     )}
@@ -254,7 +256,7 @@ export default function Home() {
                           href={d.enlace}
                           target="_blank"
                           rel="noreferrer"
-                          className="truncate text-sm text-amber-300 hover:underline"
+                          className="truncate text-sm text-yellow-300 hover:underline"
                         >
                           {sitioDe(d.enlace)} ↗
                         </a>
@@ -266,7 +268,7 @@ export default function Home() {
                         className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition ${
                           d.comprado
                             ? "bg-white/10 text-white/70 hover:bg-white/20"
-                            : "bg-amber-300/15 text-amber-200 hover:bg-amber-300/25"
+                            : "bg-yellow-300/15 text-yellow-200 hover:bg-yellow-300/25"
                         }`}
                       >
                         {d.comprado ? "Deshacer" : "Marcar comprado"}
@@ -292,7 +294,7 @@ export default function Home() {
                               key={c.id}
                               className="rounded-lg bg-white/5 px-3 py-2 text-sm"
                             >
-                              <span className="font-semibold text-amber-300">
+                              <span className="font-semibold text-yellow-300">
                                 {c.autor}:{" "}
                               </span>
                               {c.texto}
@@ -310,7 +312,7 @@ export default function Home() {
                             />
                             <button
                               onClick={() => comentar(d.id)}
-                              className="rounded-lg bg-amber-300 px-3 text-sm font-semibold text-emerald-950"
+                              className="rounded-lg bg-yellow-300 px-3 text-sm font-semibold text-stone-900"
                             >
                               Enviar
                             </button>
@@ -327,7 +329,7 @@ export default function Home() {
       </div>
 
       <p className="mt-20 text-center text-sm text-white/30">
-        ✦ Te amo pololaaaaaa ✦
+        🐒 Hecho con cariño para mi pololita y pololito 🐒
       </p>
     </main>
   );
